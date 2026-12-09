@@ -27,6 +27,7 @@
   <nav class="abas" role="tablist">
     <button class="aba ativa" data-painel="painelSaudacoes" role="tab">Saudação</button>
     <button class="aba" data-painel="painelFrases" role="tab">Frases</button>
+    <button class="aba" data-painel="painelDespedidas" role="tab" title="Palavras que vêm antes do nome na assinatura">Assinatura</button>
     <button class="aba" data-painel="painelIgnorados" role="tab">Ignorados</button>
     <button class="aba" data-painel="painelDados" role="tab" title="Importar e exportar saudador.xml">XML</button>
     <button class="aba" data-painel="painelSobre" role="tab">Sobre</button>
@@ -67,26 +68,43 @@
     <div id="statusFrases" class="status"></div>
   </section>
 
-  <!-- ===== Lista de termos ignorados ===== -->
-  <section id="painelIgnorados" class="painel" role="tabpanel">
-    <p class="dica">Nomes que contêm estes termos nunca são usados na saudação. A busca ignora acentos e maiúsculas.</p>
-    <form id="formTermo" class="linha" autocomplete="off">
-      <input id="campoTermo" type="text" maxlength="40" placeholder="Procurar ou adicionar termo">
+  <!-- ===== Palavras de despedida (assinatura) ===== -->
+  <section id="painelDespedidas" class="painel" role="tabpanel">
+    <p class="dica">Palavras de despedida que costumam vir logo antes do nome na assinatura, como
+      <b>Att</b>, <b>Atenciosamente</b> ou <b>Respeitosamente</b>. O nome é procurado na mesma linha
+      (“Att, Alice”) ou nas linhas seguintes. A busca ignora acentos e maiúsculas.</p>
+    <form id="formDespedidas" class="linha" autocomplete="off">
+      <input id="campoDespedidas" type="text" maxlength="40" placeholder="Procurar ou adicionar palavra">
       <button type="submit" class="btn btn-azul">Adicionar</button>
     </form>
     <div class="linha linha-info">
-      <span id="contagem" class="dica"></span>
-      <button id="btnRestaurar" class="link" type="button">Restaurar lista padrão</button>
+      <span id="contagemDespedidas" class="dica"></span>
+      <button id="restaurarDespedidas" class="link" type="button">Restaurar lista padrão</button>
     </div>
-    <ul id="lista" class="lista"></ul>
-    <div id="statusLista" class="status"></div>
+    <ul id="listaDespedidas" class="lista"></ul>
+    <div id="statusDespedidas" class="status"></div>
+  </section>
+
+  <!-- ===== Lista de termos ignorados ===== -->
+  <section id="painelIgnorados" class="painel" role="tabpanel">
+    <p class="dica">Nomes que contêm estes termos nunca são usados na saudação. A busca ignora acentos e maiúsculas.</p>
+    <form id="formIgnorados" class="linha" autocomplete="off">
+      <input id="campoIgnorados" type="text" maxlength="40" placeholder="Procurar ou adicionar termo">
+      <button type="submit" class="btn btn-azul">Adicionar</button>
+    </form>
+    <div class="linha linha-info">
+      <span id="contagemIgnorados" class="dica"></span>
+      <button id="restaurarIgnorados" class="link" type="button">Restaurar lista padrão</button>
+    </div>
+    <ul id="listaIgnorados" class="lista"></ul>
+    <div id="statusIgnorados" class="status"></div>
   </section>
 
   <!-- ===== Importar / exportar ===== -->
   <section id="painelDados" class="painel" role="tabpanel">
     <h2>Exportar</h2>
-    <p class="dica">Salva <b>tudo</b> no arquivo <b>saudador.xml</b>: saudações e horários, frases e lista de
-      ignorados. Serve para guardar uma cópia ou passar para outra pessoa.</p>
+    <p class="dica">Salva <b>tudo</b> no arquivo <b>saudador.xml</b>: saudações e horários, frases, palavras de
+      despedida e lista de ignorados. Serve para guardar uma cópia ou passar para outra pessoa.</p>
     <button id="btnExportar" class="btn btn-azul">⬇️ Exportar saudador.xml</button>
 
     <h2>Importar</h2>
@@ -98,9 +116,10 @@
       <div id="resumoImportacao" class="resumo"></div>
       <label class="opcao"><input type="checkbox" id="impSaudacoes"> <span id="lblSaudacoes"></span></label>
       <label class="opcao"><input type="checkbox" id="impFrases"> <span id="lblFrases"></span></label>
+      <label class="opcao"><input type="checkbox" id="impDespedidas"> <span id="lblDespedidas"></span></label>
       <label class="opcao"><input type="checkbox" id="impIgnorar"> <span id="lblIgnorar"></span></label>
       <p class="dica">Saudações e horários do arquivo sempre <b>substituem</b> os atuais.
-        Para frases e ignorados, escolha:</p>
+        Para as listas, escolha:</p>
       <div class="linha botoes">
         <button id="btnJuntar" class="btn btn-azul">Juntar às minhas</button>
         <button id="btnSubstituir" class="btn btn-branco">Substituir as minhas</button>

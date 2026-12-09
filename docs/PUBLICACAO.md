@@ -10,7 +10,7 @@ Passo a passo para publicar o **Saudador para Gmail** no GitHub e lançar versõ
    ```bash
    git init
    git add .
-   git commit -m "Saudador para Gmail 2.00.0"
+   git commit -m "Saudador para Gmail 2.00.1"
    git branch -M main
    git remote add origin https://github.com/thiagusr/saudador.git
    git push -u origin main
@@ -29,16 +29,16 @@ O release dá aos usuários um `.zip` pronto para baixar.
 1. Gere o zip **com a pasta dentro**, para que a pessoa extraia e já tenha a pasta certa. No PowerShell, a partir da pasta **acima** da pasta do projeto:
 
    ```powershell
-   Compress-Archive -Path .\saudador -DestinationPath .\Saudador-para-Gmail-v2.00.0.zip
+   Compress-Archive -Path .\saudador -DestinationPath .\Saudador-para-Gmail-v2.00.1.zip
    ```
 
    Confira se o zip não leva a pasta `.git`. Se levar, copie o projeto para outra pasta sem o `.git` e compacte essa cópia.
 
 2. No GitHub: **Releases → Draft a new release**.
-   - **Tag:** `v2.00.0`
-   - **Title:** `Saudador para Gmail 2.00.0`
+   - **Tag:** `v2.00.1`
+   - **Title:** `Saudador para Gmail 2.00.1`
    - **Descrição:** copie a seção da versão do `CHANGELOG.md`.
-   - Anexe o `Saudador-para-Gmail-v2.00.0.zip` e publique.
+   - Anexe o `Saudador-para-Gmail-v2.00.1.zip` e publique.
 
 ## 3. Versões seguintes
 
@@ -46,9 +46,9 @@ Ao mudar a versão, atualize os **quatro lugares**:
 
 | Arquivo | Campo |
 |---|---|
-| `manifest.json` | `"version"`, só números, ex.: `2.0.1` |
-| `manifest.json` | `"version_name"`, como aparece para o usuário, ex.: `2.00.1` |
-| `padroes.js` | `const VERSAO = '2.00.1';` |
+| `manifest.json` | `"version"`, só números, ex.: `2.0.2` |
+| `manifest.json` | `"version_name"`, como aparece para o usuário, ex.: `2.00.2` |
+| `padroes.js` | `const VERSAO = '2.00.2';` |
 | `CHANGELOG.md` | nova seção no topo |
 
 Pelas regras do Chrome, o campo `"version"` não aceita número diferente de zero começando com zero: `2.01.0` seria recusado. Por isso a numeração com dois dígitos (`2.01.0`, `2.10.3`...) fica no `"version_name"`, que é o texto exibido em `chrome://extensions`, e o `"version"` usa a forma sem zeros (`2.1.0`, `2.10.3`).
@@ -57,7 +57,7 @@ Antes de publicar, teste:
 1. recarregue a extensão em `chrome://extensions` e o Gmail com F5;
 2. abra uma mensagem com nome no remetente (azul), uma de e-mail institucional com assinatura (verde) e uma sem nome (roxo);
 3. responda três mensagens seguidas e confira se as frases mudam na ordem;
-4. na janela do ícone, altere uma saudação e uma frase, inclua e exclua um termo e faça exportação e importação do `saudador.xml`.
+4. na janela do ícone, altere uma saudação e uma frase, inclua, edite e exclua uma palavra de despedida e um termo ignorado, e faça exportação e importação do `saudador.xml`.
 
 ## 4. Chrome Web Store (opcional)
 

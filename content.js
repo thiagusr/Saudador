@@ -39,6 +39,7 @@
         termos: new Set(C.LISTA_PADRAO.map(C.normalizarTermo)), // lista de ignorados em uso
         saudacoes: C.SAUDACOES_PADRAO.map(p => ({ ...p })),     // períodos de saudação
         frases: C.FRASES_PADRAO.slice(),                         // frases da resposta
+        despedidas: C.DESPEDIDAS_PADRAO.slice().sort((a, b) => b.length - a.length), // mais longas primeiro
         proximaFrase: 0,                                         // posição da próxima frase
         manual: null,      // { chave, nome } — nome informado no ✏️ para a mensagem aberta
         observer: null,
@@ -229,8 +230,26 @@
     // Início de mensagem citada (resposta anterior) — dali para baixo é ignorado
     const INICIO_CITACAO = /^(em .+ escreveu:?|on .+ wrote:?|de:\s|from:\s|enviad[oa]:\s|sent:\s|-{2,}\s*(mensagem original|original message)|_{5,}|enviado do meu|sent from my)/i;
 
-    // Despedidas que costumam vir logo antes do nome
-    const DESPEDIDA = /^(att\.?|atte\.?|at\.te|atenciosamente|cordialmente|abra[cç]os?|abs\.?|um abra[cç]o|grande abra[cç]o|obrigad[oa]s?|grat[oa]s?|sds\.?|sauda[cç][oõ]es|cumprimentos|--)(?=[\s,.!:;-]|$)[\s,.!:;-]*(.*)$/iu;
+    // Se a linha começa com uma palavra de despedida da lista (ex.: "Att, Alice"),
+    // devolve o que vem depois dela ("Alice", ou "" se não houver nada).
+    // Devolve null se a linha não começa com despedida.
+    const SEPARADOR = /[\s,.!:;\-–—]/;
+    function casarDespedida(linha) {
+        const original = linha.normalize('NFC');
+        const comparavel = normalizar(original); // mesmo tamanho do original em NFC
+        for (const termo of estado.despedidas) {  // já ordenadas da mais longa para a mais curta
+            if (!comparavel.startsWith(termo)) continue;
+            const seguinte = comparavel.charAt(termo.length);
+            if (seguinte === '' || SEPARADOR.test(seguinte) || SEPARADOR.test(termo.slice(-1))) {
+                return original.slice(termo.length).replace(/^[\s,.!:;\-–—]+/, '').trim();
+            }
+        }
+        return null;
+    }
+
+    function definirDespedidas(lista) {
+        estado.despedidas = lista.slice().sort((a, b) => b.length - a.length);
+    }
 
     // Se a linha parece um nome de pessoa, devolve o trecho do nome
     function pareceNome(linha) {
@@ -284,9 +303,9 @@
 
             let candidato = null; // fica com a última despedida que tiver nome
             linhas.forEach((linha, i) => {
-                const m = linha.match(DESPEDIDA);
-                if (!m) return;
-                for (const l of [m[2]].concat(linhas.slice(i + 1, i + 4))) {
+                const resto = casarDespedida(linha);
+                if (resto === null) return;
+                for (const l of [resto].concat(linhas.slice(i + 1, i + 4))) {
                     const trecho = pareceNome(l);
                     if (trecho) {
                         const n = extrairPrimeiroNome(trecho, email, false);
@@ -632,6 +651,10 @@
                 estado.saudacoes = await C.lerSaudacoes();
                 mudou = true;
             }
+            if (area === 'sync' && mudancas[C.CHAVE_DESPEDIDAS]) {
+                definirDespedidas(await C.lerDespedidas());
+                mudou = true;
+            }
             if (area === 'sync' && mudancas[C.CHAVE_FRASES]) {
                 estado.frases = await C.lerFrases();
                 mudou = true;
@@ -806,17 +829,18 @@
         _interno: {
             detectarNome, resolverNome, extrairPrimeiroNome, nomePelaAssinatura,
             obterRemetente, abrirEditorDeNome, adicionarBotao, temTermoIgnorado,
-            obterSaudacao, fraseDaVez, estado
+            obterSaudacao, fraseDaVez, casarDespedida, estado
         }
     };
 
-    Promise.all([C.lerListaIgnorar(), C.lerSaudacoes(), C.lerFrases(), C.lerProximaFrase()])
-        .then(([termos, saudacoes, frases, proxima]) => {
+    Promise.all([C.lerListaIgnorar(), C.lerSaudacoes(), C.lerFrases(), C.lerProximaFrase(), C.lerDespedidas()])
+        .then(([termos, saudacoes, frases, proxima, despedidas]) => {
             if (!estado.ativo) return;
             estado.termos = new Set(termos);
             estado.saudacoes = saudacoes;
             estado.frases = frases;
             estado.proximaFrase = proxima;
+            definirDespedidas(despedidas);
             iniciarObservador();
             console.log(`Saudador para Gmail ${C.VERSAO} ativo`);
         });

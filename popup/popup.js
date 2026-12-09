@@ -7,14 +7,14 @@
  * Veja o arquivo LICENSE ou <https://www.gnu.org/licenses/gpl-3.0.html>.
  *
  * popup.js — janela do ícone: responder na aba atual, saudações por horário,
- * frases da resposta, lista de ignorados, importar/exportar saudador.xml e Sobre.
+ * frases da resposta, palavras de despedida da assinatura, lista de ignorados,
+ * importar/exportar saudador.xml e Sobre.
  */
 (() => {
     const C = self.SaudadorComum;
     const $ = id => document.getElementById(id);
 
     // Estado da janela
-    let lista = [];          // termos ignorados (salvos)
     let saudacoes = [];      // períodos em edição
     let saudacoesSalvas = '';// cópia em texto do que está salvo, para saber se mudou
     let frases = [];         // frases em edição
@@ -354,68 +354,120 @@
     }
 
     // ------------------------------------------------------------------
-    // Lista de ignorados
+    // Editor de lista de palavras (usado em "Assinatura" e "Ignorados")
+    // Procurar, incluir, editar (✎), excluir (✕) e restaurar o padrão.
     // ------------------------------------------------------------------
-    function desenharLista() {
-        const filtro = C.normalizarTermo($('campoTermo').value);
-        const ul = $('lista');
-        ul.textContent = '';
+    function editorDeLista(cfg) {
+        // cfg: { id, ler, salvar, normalizar, padrao, singular, pluralTexto }
+        const el = nome => $(`${nome}${cfg.id}`);
+        let itens = [];
+        let emEdicao = null; // item sendo editado
 
-        const visiveis = filtro ? lista.filter(t => t.includes(filtro)) : lista;
-        for (const termo of visiveis) {
-            const excluir = criar('button', { className: 'excluir', textContent: '✕', title: `Excluir “${termo}”` });
-            excluir.addEventListener('click', () => removerTermo(termo));
-            ul.appendChild(criar('li', {}, [criar('span', { textContent: termo }), excluir]));
-        }
-        if (!visiveis.length) {
-            ul.appendChild(criar('li', {
-                className: 'vazia',
-                textContent: filtro ? `“${filtro}” não está na lista — clique em Adicionar` : 'A lista está vazia'
-            }));
+        function desenhar() {
+            const filtro = cfg.normalizar($(`campo${cfg.id}`).value);
+            const ul = el('lista');
+            ul.textContent = '';
+
+            const visiveis = filtro ? itens.filter(t => t.includes(filtro)) : itens;
+            for (const item of visiveis) {
+                const li = criar('li');
+                if (item === emEdicao) {
+                    const campo = criar('input', { type: 'text', value: item, maxLength: 40, className: 'edicao' });
+                    const confirmar = async () => {
+                        if (emEdicao !== item) return;
+                        emEdicao = null;
+                        await renomear(item, campo.value);
+                    };
+                    campo.addEventListener('keydown', e => {
+                        if (e.key === 'Enter') { e.preventDefault(); confirmar(); }
+                        if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); emEdicao = null; desenhar(); }
+                    });
+                    campo.addEventListener('blur', confirmar);
+                    li.append(campo);
+                    ul.appendChild(li);
+                    setTimeout(() => { campo.focus(); campo.select(); }, 0);
+                    continue;
+                }
+                const editar = criar('button', { className: 'acao', textContent: '✎', title: `Editar “${item}”` });
+                editar.addEventListener('click', () => { emEdicao = item; desenhar(); });
+                const excluir = criar('button', { className: 'acao excluir', textContent: '✕', title: `Excluir “${item}”` });
+                excluir.addEventListener('click', () => salvar(itens.filter(t => t !== item), `“${item}” foi excluído.`));
+                li.append(criar('span', { textContent: item }), criar('span', { className: 'acoes-item' }, [editar, excluir]));
+                ul.appendChild(li);
+            }
+            if (!visiveis.length) {
+                ul.appendChild(criar('li', {
+                    className: 'vazia',
+                    textContent: filtro ? `“${filtro}” não está na lista — clique em Adicionar` : 'A lista está vazia'
+                }));
+            }
+            el('contagem').textContent = filtro
+                ? `${visiveis.length} de ${plural(itens.length, cfg.singular, cfg.pluralTexto)}`
+                : plural(itens.length, cfg.singular, cfg.pluralTexto);
         }
 
-        $('contagem').textContent = filtro
-            ? `${visiveis.length} de ${lista.length} termos`
-            : `${lista.length} termos`;
+        async function salvar(novaLista, mensagem) {
+            try {
+                itens = await cfg.salvar(novaLista);
+                desenhar();
+                if (mensagem) status(el('status'), mensagem, 'ok');
+                return true;
+            } catch (erro) {
+                status(el('status'), erro.message, 'erro');
+                return false;
+            }
+        }
+
+        async function renomear(antigo, texto) {
+            const novo = cfg.normalizar(texto);
+            if (!novo || novo === antigo) { desenhar(); return; }
+            if (itens.includes(novo)) {
+                status(el('status'), `“${novo}” já está na lista.`, 'erro');
+                desenhar();
+                return;
+            }
+            await salvar(itens.filter(t => t !== antigo).concat(novo), `“${antigo}” virou “${novo}”.`);
+        }
+
+        $(`form${cfg.id}`).addEventListener('submit', async e => {
+            e.preventDefault();
+            const campo = $(`campo${cfg.id}`);
+            const item = cfg.normalizar(campo.value);
+            if (!item) return;
+            if (itens.includes(item)) {
+                status(el('status'), `“${item}” já está na lista.`, 'ok');
+                return;
+            }
+            if (await salvar(itens.concat(item), `“${item}” foi adicionado.`)) {
+                campo.value = '';
+                desenhar();
+            }
+        });
+
+        $(`campo${cfg.id}`).addEventListener('input', () => {
+            status(el('status'), '');
+            desenhar();
+        });
+
+        confirmarComSegundoClique(el('restaurar'), 'Clique de novo para confirmar', async () => {
+            await salvar(cfg.padrao.slice(), 'Lista padrão restaurada.');
+        });
+
+        return {
+            async carregar() { itens = await cfg.ler(); desenhar(); },
+            itens: () => itens.slice(),
+            salvar
+        };
     }
 
-    async function salvarLista(novaLista, mensagem) {
-        try {
-            lista = await C.salvarListaIgnorar(novaLista);
-            desenharLista();
-            if (mensagem) status($('statusLista'), mensagem, 'ok');
-            return true;
-        } catch (erro) {
-            status($('statusLista'), erro.message, 'erro');
-            return false;
-        }
-    }
-
-    async function removerTermo(termo) {
-        await salvarLista(lista.filter(t => t !== termo), `“${termo}” foi excluído.`);
-    }
-
-    $('formTermo').addEventListener('submit', async e => {
-        e.preventDefault();
-        const termo = C.normalizarTermo($('campoTermo').value);
-        if (!termo) return;
-        if (lista.includes(termo)) {
-            status($('statusLista'), `“${termo}” já está na lista.`, 'ok');
-            return;
-        }
-        if (await salvarLista(lista.concat(termo), `“${termo}” foi adicionado.`)) {
-            $('campoTermo').value = '';
-            desenharLista();
-        }
+    const ignorados = editorDeLista({
+        id: 'Ignorados', ler: C.lerListaIgnorar, salvar: C.salvarListaIgnorar,
+        normalizar: C.normalizarTermo, padrao: C.LISTA_PADRAO, singular: 'termo', pluralTexto: 'termos'
     });
 
-    $('campoTermo').addEventListener('input', () => {
-        status($('statusLista'), '');
-        desenharLista();
-    });
-
-    confirmarComSegundoClique($('btnRestaurar'), 'Clique de novo para confirmar', async () => {
-        await salvarLista(C.LISTA_PADRAO.slice(), 'Lista padrão restaurada.');
+    const despedidas = editorDeLista({
+        id: 'Despedidas', ler: C.lerDespedidas, salvar: C.salvarDespedidas,
+        normalizar: C.normalizarDespedida, padrao: C.DESPEDIDAS_PADRAO, singular: 'palavra', pluralTexto: 'palavras'
     });
 
     // ------------------------------------------------------------------
@@ -427,7 +479,7 @@
         }[c]));
     }
 
-    function gerarXML({ saudacoes: s, frases: f, ignorar: t }) {
+    function gerarXML({ saudacoes: s, frases: f, despedidas: d, ignorar: t }) {
         const bloco = (nome, linhas) =>
             `  <${nome}>\n` + linhas.map(l => '    ' + l + '\n').join('') + `  </${nome}>\n`;
         return '<?xml version="1.0" encoding="UTF-8"?>\n' +
@@ -436,6 +488,7 @@
             bloco('saudacoes', s.map(p =>
                 `<saudacao inicio="${escaparXML(p.inicio)}" fim="${escaparXML(p.fim)}">${escaparXML(p.texto)}</saudacao>`)) +
             bloco('frases', f.map(x => `<frase>${escaparXML(x)}</frase>`)) +
+            bloco('despedidas', d.map(x => `<despedida>${escaparXML(x)}</despedida>`)) +
             bloco('ignorar', t.map(x => `<termo>${escaparXML(x)}</termo>`)) +
             '</saudador>\n';
     }
@@ -445,6 +498,7 @@
         const dados = {
             saudacoes: await C.lerSaudacoes(),
             frases: await C.lerFrases(),
+            despedidas: await C.lerDespedidas(),
             ignorar: await C.lerListaIgnorar()
         };
         const blob = new Blob([gerarXML(dados)], { type: 'application/xml' });
@@ -456,14 +510,15 @@
         setTimeout(() => URL.revokeObjectURL(url), 5000);
         status($('statusDados'),
             `saudador.xml gerado: ${plural(dados.saudacoes.length, 'saudação', 'saudações')}, ` +
-            `${plural(dados.frases.length, 'frase', 'frases')} e ` +
+            `${plural(dados.frases.length, 'frase', 'frases')}, ` +
+            `${plural(dados.despedidas.length, 'palavra de despedida', 'palavras de despedida')} e ` +
             `${plural(dados.ignorar.length, 'termo ignorado', 'termos ignorados')} (pasta de Downloads).`, 'ok');
     });
 
     // ------------------------------------------------------------------
     // Importar saudador.xml
     // ------------------------------------------------------------------
-    // Devolve { saudacoes, frases, ignorar }; cada parte é null se não estiver no arquivo
+    // Devolve { saudacoes, frases, despedidas, ignorar }; cada parte é null se não estiver no arquivo
     function lerXML(texto) {
         const doc = new DOMParser().parseFromString(texto, 'application/xml');
         if (doc.getElementsByTagName('parsererror').length) {
@@ -477,7 +532,7 @@
         const secao = nome => Array.from(raiz.children).find(el => el.nodeName === nome) || null;
         const itens = (el, nome) => Array.from(el.children).filter(x => x.nodeName === nome);
 
-        const r = { saudacoes: null, saudacoesErro: null, frases: null, ignorar: null };
+        const r = { saudacoes: null, saudacoesErro: null, frases: null, despedidas: null, ignorar: null };
 
         const sS = secao('saudacoes');
         if (sS) {
@@ -491,11 +546,14 @@
         const sF = secao('frases');
         if (sF) r.frases = C.limparFrases(itens(sF, 'frase').map(el => el.textContent));
 
+        const sD = secao('despedidas');
+        if (sD) r.despedidas = C.ordenarDespedidas(itens(sD, 'despedida').map(el => el.textContent));
+
         const sI = secao('ignorar');
         if (sI) r.ignorar = C.ordenarSemRepetir(itens(sI, 'termo').map(el => el.textContent));
 
-        if (!r.saudacoes && !r.frases && !r.ignorar) {
-            throw new Error('O arquivo não tem saudações, frases nem termos ignorados.');
+        if (!r.saudacoes && !r.frases && !r.despedidas && !r.ignorar) {
+            throw new Error('O arquivo não tem saudações, frases, palavras de despedida nem termos ignorados.');
         }
         return r;
     }
@@ -529,7 +587,13 @@
             prepararOpcao('impFrases', 'lblFrases', !!(imp.frases && imp.frases.length),
                 imp.frases ? `Frases: ${imp.frases.length} (${plural(novasFrases, 'nova', 'novas')})` : '');
 
-            const novosTermos = imp.ignorar ? imp.ignorar.filter(t => !lista.includes(t)).length : 0;
+            const atuaisD = despedidas.itens();
+            const novasD = imp.despedidas ? imp.despedidas.filter(t => !atuaisD.includes(t)).length : 0;
+            prepararOpcao('impDespedidas', 'lblDespedidas', !!imp.despedidas,
+                imp.despedidas ? `Palavras de despedida: ${imp.despedidas.length} (${plural(novasD, 'nova', 'novas')})` : '');
+
+            const atuaisI = ignorados.itens();
+            const novosTermos = imp.ignorar ? imp.ignorar.filter(t => !atuaisI.includes(t)).length : 0;
             prepararOpcao('impIgnorar', 'lblIgnorar', !!imp.ignorar,
                 imp.ignorar ? `Termos ignorados: ${imp.ignorar.length} (${plural(novosTermos, 'novo', 'novos')})` : '');
 
@@ -570,17 +634,21 @@
                 if (modo === 'substituir') await C.definirProximaFrase(0);
                 feitos.push(plural(novas.length, 'frase', 'frases'));
             }
+            if ($('impDespedidas').checked && importacao.despedidas) {
+                const novas = modo === 'juntar' ? despedidas.itens().concat(importacao.despedidas) : importacao.despedidas;
+                const salvas = await C.salvarDespedidas(novas);
+                feitos.push(plural(salvas.length, 'palavra de despedida', 'palavras de despedida'));
+            }
             if ($('impIgnorar').checked && importacao.ignorar) {
-                const novos = modo === 'juntar' ? lista.concat(importacao.ignorar) : importacao.ignorar;
-                lista = await C.salvarListaIgnorar(novos);
-                feitos.push(plural(lista.length, 'termo ignorado', 'termos ignorados'));
+                const novos = modo === 'juntar' ? ignorados.itens().concat(importacao.ignorar) : importacao.ignorar;
+                const salvos = await C.salvarListaIgnorar(novos);
+                feitos.push(plural(salvos.length, 'termo ignorado', 'termos ignorados'));
             }
             if (!feitos.length) {
                 status($('statusDados'), 'Marque pelo menos uma opção para importar.', 'erro');
                 return;
             }
-            await Promise.all([carregarSaudacoes(), carregarFrases()]);
-            desenharLista();
+            await Promise.all([carregarSaudacoes(), carregarFrases(), despedidas.carregar(), ignorados.carregar()]);
             encerrarImportacao();
             status($('statusDados'), `Importado. Agora você tem: ${feitos.join(', ')}.`, 'ok');
         } catch (erro) {
@@ -605,15 +673,15 @@
 
     // Mudanças feitas em outro lugar (Gmail, outra janela, outro computador)
     chrome.storage.onChanged.addListener((mudancas, area) => {
-        if (area === 'sync' && mudancas[C.CHAVE_IGNORAR]) {
-            C.lerListaIgnorar().then(l => { lista = l; desenharLista(); });
-        }
+        if (area === 'sync' && mudancas[C.CHAVE_IGNORAR]) ignorados.carregar();
+        if (area === 'sync' && mudancas[C.CHAVE_DESPEDIDAS]) despedidas.carregar();
         if (area === 'local' && mudancas[C.CHAVE_PROXIMA_FRASE]) {
             C.lerProximaFrase().then(n => { proximaFrase = n; desenharFrases(); });
         }
     });
 
-    C.lerListaIgnorar().then(l => { lista = l; desenharLista(); });
+    ignorados.carregar();
+    despedidas.carregar();
     carregarSaudacoes();
     carregarFrases();
     prepararResponder();

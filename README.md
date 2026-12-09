@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  Versão 2.00.0 · Licença <a href="LICENSE">GNU GPL v3</a> · Autor: Thiago Rodrigues (thiagusr)
+  Versão 2.00.1 · Licença <a href="LICENSE">GNU GPL v3</a> · Autor: Thiago Rodrigues (thiagusr)
 </p>
 
 ---
@@ -52,7 +52,7 @@ A cor mostra de onde veio o nome, antes mesmo de você clicar:
 | Cor | Quando aparece | Botão ✏️ |
 |---|---|---|
 | 🔵 **Azul** | O nome veio do remetente do e-mail (ex.: `Alice <alice@dominio.com>`). | Não aparece |
-| 🟢 **Verde** | O remetente não tem nome de pessoa (ex.: `Empresa X <empresa@dominio.com>`), mas um nome foi encontrado na assinatura da mensagem. | Aparece, para corrigir |
+| 🟢 **Verde** | O remetente não tem nome de pessoa (ex.: `Empresa X <empresa@dominio.com>`), mas um nome foi encontrado na assinatura da mensagem (ex.: `Att, Alice`). | Aparece, para corrigir |
 | 🟣 **Roxo** | Nenhum nome foi encontrado. A resposta sai só com a saudação (`Bom dia:`). | Aparece, para informar um nome |
 
 A extensão procura o nome nesta ordem: **1)** remetente do e-mail → **2)** assinatura → **3)** só a saudação.
@@ -153,6 +153,7 @@ Clique no ícone 👋 na barra do navegador. A janela tem:
 - **✅ Responder com Recebido na aba atual**: faz o mesmo que o botão da mensagem;
 - **Saudação**: o texto de cada saudação e o horário em que ela vale;
 - **Frases**: as frases da resposta e a ordem em que são usadas;
+- **Assinatura**: as palavras de despedida (Att, Atenciosamente…) que indicam onde está o nome na assinatura;
 - **Ignorados**: a lista de termos que nunca são usados como nome;
 - **XML**: exportar e importar todas as configurações no arquivo `saudador.xml`;
 - **Sobre**: versão, autor, link do projeto e licença.
@@ -191,6 +192,32 @@ Na aba **Frases** você inclui, altera, exclui e reordena as frases.
 - **Recomeçar da 1ª** faz a próxima resposta voltar à primeira frase.
 - A posição da sequência é guardada em cada computador.
 
+## Palavras de despedida (assinatura)
+
+Quando o remetente não tem nome de pessoa, a extensão procura o nome na assinatura, logo depois de uma **palavra de despedida**:
+
+```
+Atenciosamente,        ← palavra de despedida
+Alice                  ← nome usado na saudação
+Faturamento - Empresa X
+```
+
+O nome também é encontrado na mesma linha, como em `Att, Alice` ou `Respeitosamente, Alice`. Assinaturas criadas nas configurações do Gmail são lidas direto, sem precisar dessas palavras.
+
+Na aba **Assinatura** fica a lista dessas palavras. Ela já vem com as mais comuns, e você vai ajustando conforme o que aparece nos e-mails que recebe:
+
+`--`, `abraco`, `abracos`, `abs`, `agradecemos`, `agradeco`, `at.te`, `atenciosamente`, `att`, `atte`, `cordiais saudacoes`, `cordialmente`, `cumprimentos`, `grande abraco`, `grata`, `gratas`, `grato`, `gratos`, `obrigada`, `obrigadas`, `obrigado`, `obrigados`, `respeitosamente`, `saudacoes`, `sds`, `sem mais`, `um abraco`
+
+- **Incluir:** digite a palavra ou expressão (ex.: `Fico à disposição`) e clique em **Adicionar**.
+- **Editar:** clique no ✎ ao lado da palavra, altere e tecle **Enter**. **Esc** cancela.
+- **Excluir:** clique no ✕.
+- **Procurar:** o mesmo campo de incluir filtra a lista enquanto você digita.
+- **Restaurar lista padrão:** volta para a lista acima. Pede um segundo clique para confirmar.
+- A comparação ignora acentos, maiúsculas e a pontuação do fim: `Att.`, `ATT,` e `att` são a mesma palavra.
+- A palavra precisa estar **no começo da linha** e ser inteira: `abs` não confunde com `Absoluto`.
+
+<p align="center"><img src="docs/imagens/popup-assinatura.png" alt="Aba Assinatura com as palavras de despedida" width="320"></p>
+
 ## Lista de ignorados
 
 Se um nome tiver algum termo da lista, ele **nunca** é usado na saudação. É isso que impede respostas como “Bom dia, Clínica:” ou “Boa tarde, Faturamento:”.
@@ -199,19 +226,20 @@ Se um nome tiver algum termo da lista, ele **nunca** é usado na saudação. É 
 - A comparação ignora acentos e maiúsculas: `Clínica`, `CLINICA` e `clinica` são o mesmo termo.
 - O termo precisa ser uma palavra inteira: `centro` não bloqueia `Centrolândia`. Termos com espaço, como `recepcao central`, são procurados como expressão.
 - **Adicionar:** pelo botão 🚫 na janela do ✏️, ou digitando na aba **Ignorados** e clicando em **Adicionar**.
+- **Editar:** clique no ✎ ao lado do termo, altere e tecle **Enter**.
 - **Excluir:** clique no ✕ ao lado do termo, na aba **Ignorados**.
 - **Restaurar lista padrão:** desfaz todas as mudanças. Pede um segundo clique para confirmar.
-- A lista, assim como as saudações e as frases, fica no seu perfil do Chrome e acompanha você nos computadores conectados à mesma conta Google, se a sincronização do Chrome estiver ligada.
+- A lista, assim como as saudações, as frases e as palavras de despedida, fica no seu perfil do Chrome e acompanha você nos computadores conectados à mesma conta Google, se a sincronização do Chrome estiver ligada.
 
 ## Exportar e importar tudo (saudador.xml)
 
-O arquivo `saudador.xml` leva **todas as configurações**: saudações e horários, frases e lista de ignorados. Serve para guardar uma cópia ou para passar a configuração a colegas.
+O arquivo `saudador.xml` leva **todas as configurações**: saudações e horários, frases, palavras de despedida e lista de ignorados. Serve para guardar uma cópia ou para passar a configuração a colegas.
 
 1. Na aba **XML**, clique em **⬇️ Exportar saudador.xml**. O arquivo vai para a pasta de Downloads.
 2. Envie o `saudador.xml` para a outra pessoa.
-3. Ela clica em **⬆️ Importar saudador.xml**, escolhe o arquivo, marca o que quer importar (saudações, frases e/ou ignorados) e decide:
-   - **Juntar às minhas**: acrescenta as frases e os termos que ela ainda não tem;
-   - **Substituir as minhas**: troca as frases e os termos pelos do arquivo (pede um segundo clique).
+3. Ela clica em **⬆️ Importar saudador.xml**, escolhe o arquivo, marca o que quer importar (saudações, frases, palavras de despedida e/ou ignorados) e decide:
+   - **Juntar às minhas**: acrescenta as frases e as palavras que ela ainda não tem;
+   - **Substituir as minhas**: troca as frases e as listas pelas do arquivo (pede um segundo clique).
 
 As **saudações e horários** do arquivo sempre substituem os atuais. Se no arquivo eles não cobrirem o dia inteiro, essa parte não é importada e a janela explica o motivo.
 
@@ -219,7 +247,7 @@ Formato do arquivo:
 
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
-<saudador versao="2.00.0" exportado="2026-12-09T12:00:00.000Z">
+<saudador versao="2.00.1" exportado="2026-12-09T12:00:00.000Z">
   <saudacoes>
     <saudacao inicio="00:00" fim="11:59">Bom dia</saudacao>
     <saudacao inicio="12:00" fim="17:59">Boa tarde</saudacao>
@@ -230,6 +258,11 @@ Formato do arquivo:
     <frase>Recebemos sua produção.</frase>
     <frase>Confirmamos o recebimento da sua produção.</frase>
   </frases>
+  <despedidas>
+    <despedida>atenciosamente</despedida>
+    <despedida>att</despedida>
+    <despedida>respeitosamente</despedida>
+  </despedidas>
   <ignorar>
     <termo>administrativo</termo>
     <termo>clinica</termo>
@@ -238,7 +271,7 @@ Formato do arquivo:
 </saudador>
 ```
 
-Qualquer uma das três partes pode faltar: o arquivo importa só o que tiver.
+Qualquer uma das quatro partes pode faltar: o arquivo importa só o que tiver. Arquivos da versão 2.00.0, sem `<despedidas>`, continuam sendo aceitos.
 
 ## Atualizar para uma versão nova
 
@@ -268,11 +301,11 @@ Esta seção é para quem vai preparar a extensão para outras pessoas, como col
 É o formato usado na [Instalação](#instalação), com a pasta dentro do zip.
 
 1. Clique com o botão direito na pasta `saudador` → **Enviar para → Pasta compactada (zipada)**. No Windows 11, a opção é **Compactar para arquivo ZIP**.
-2. Renomeie o arquivo com a versão, por exemplo `Saudador-para-Gmail-v2.00.0.zip`.
+2. Renomeie o arquivo com a versão, por exemplo `Saudador-para-Gmail-v2.00.1.zip`.
 3. Abra o zip e confira se dentro dele está a pasta `saudador` com o `manifest.json`.
 4. Envie o zip junto com o link deste README, que explica a instalação.
 
-Para os colegas começarem com as mesmas saudações, frases e termos ignorados, exporte o seu `saudador.xml` e mande junto. Eles importam pela aba **XML**.
+Para os colegas começarem com as mesmas saudações, frases, palavras de despedida e termos ignorados, exporte o seu `saudador.xml` e mande junto. Eles importam pela aba **XML**.
 
 ### Pacote para a Chrome Web Store
 
@@ -306,6 +339,7 @@ Isso acontece logo depois de atualizar a extensão sem recarregar o Gmail. Tecle
 
 **O nome saiu errado.**
 - Botão **verde** ou **roxo**: corrija pelo ✏️. Se a palavra errada for de setor ou empresa, use **🚫 Nunca usar como nome**.
+- Botão **roxo** mas a assinatura tem o nome: veja que palavra vem antes dele (ex.: “Fico à disposição”) e inclua-a na aba **Assinatura**.
 - Botão **azul**: o nome veio do remetente do e-mail. Se for uma palavra de setor ou empresa, inclua o termo na lista de ignorados pela janela do ícone.
 
 **A janela do ícone fecha quando escolho o arquivo para importar.**
@@ -328,7 +362,7 @@ Em computadores com política da instituição, essa opção pode estar bloquead
 - A extensão funciona **somente** em `https://mail.google.com`.
 - Ela lê a mensagem aberta (remetente e assinatura) **apenas no seu navegador**, para montar a saudação.
 - **Nenhum dado é enviado para servidores** do autor ou de terceiros. A extensão não faz nenhuma conexão de rede.
-- Ficam guardadas apenas as suas configurações (saudações, frases, lista de ignorados e a posição da próxima frase), no armazenamento do próprio Chrome.
+- Ficam guardadas apenas as suas configurações (saudações, frases, palavras de despedida, lista de ignorados e a posição da próxima frase), no armazenamento do próprio Chrome.
 
 Detalhes em [PRIVACIDADE.md](PRIVACIDADE.md).
 
@@ -337,7 +371,7 @@ Detalhes em [PRIVACIDADE.md](PRIVACIDADE.md).
 | Permissão | Para quê |
 |---|---|
 | Acesso a `mail.google.com` | Colocar o botão e preencher a resposta no Gmail. |
-| `storage` | Guardar saudações, frases e lista de termos ignorados. |
+| `storage` | Guardar saudações, frases, palavras de despedida e lista de termos ignorados. |
 | `scripting` | Ativar a extensão nas abas do Gmail que já estavam abertas na instalação e acionar o botão pela janela do ícone. |
 
 ## Estrutura do projeto
@@ -345,13 +379,13 @@ Detalhes em [PRIVACIDADE.md](PRIVACIDADE.md).
 ```
 saudador/
 ├── manifest.json        # configuração da extensão (Manifest V3)
-├── padroes.js           # versão, padrões (saudações, frases, ignorados) e funções comuns
+├── padroes.js           # versão, padrões (saudações, frases, despedidas, ignorados) e funções comuns
 ├── content.js           # roda no Gmail: botão, detecção do nome, resposta
 ├── background.js        # prepara abas do Gmail já abertas na instalação
 ├── popup/
 │   ├── popup.html       # janela do ícone
 │   ├── popup.css
-│   └── popup.js         # saudações, frases, ignorados, XML, sobre
+│   └── popup.js         # saudações, frases, assinatura, ignorados, XML, sobre
 ├── icons/               # ícones (16, 32, 48, 128 px e .ico original)
 ├── docs/
 │   ├── imagens/         # imagens deste README
@@ -362,7 +396,7 @@ saudador/
 └── README.md
 ```
 
-Os valores que vêm configurados (saudações, frases e lista de ignorados) ficam no início do `padroes.js`.
+Os valores que vêm configurados (saudações, frases, palavras de despedida e lista de ignorados) ficam no início do `padroes.js`.
 
 ## Contribuir
 

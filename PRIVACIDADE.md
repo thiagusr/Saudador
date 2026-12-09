@@ -1,6 +1,6 @@
 # Política de privacidade — Saudador para Gmail
 
-Última atualização: 9 de dezembro de 2026.
+Última atualização: 9 de dezembro de 2026 (versão 2.00.1).
 
 O **Saudador para Gmail** é uma extensão para o Google Chrome que prepara uma resposta padrão no Gmail. Este documento explica quais dados ela usa.
 
@@ -18,7 +18,7 @@ Essas informações servem apenas para montar a saudação no momento do clique.
 
 A extensão guarda **apenas as suas configurações**, no armazenamento do próprio Chrome:
 
-- saudações e horários, frases da resposta e lista de termos ignorados (palavras como “clinica” ou “faturamento”), em `chrome.storage.sync`. Se a sincronização do Chrome estiver ligada, o Google sincroniza esses dados entre os seus computadores, como faz com outras configurações do navegador;
+- saudações e horários, frases da resposta, palavras de despedida e lista de termos ignorados (palavras como “clinica” ou “faturamento”), em `chrome.storage.sync`. Se a sincronização do Chrome estiver ligada, o Google sincroniza esses dados entre os seus computadores, como faz com outras configurações do navegador;
 - a posição da próxima frase a ser usada, em `chrome.storage.local`, somente neste computador.
 
 Nenhum dado das mensagens fica guardado.
@@ -31,7 +31,7 @@ O nome que você digita no ✏️ fica só na memória da página e some ao troc
 
 ## Arquivo saudador.xml
 
-A exportação cria o arquivo `saudador.xml` no seu computador, com saudações, frases e lista de termos ignorados. O que acontece com esse arquivo depois depende de você.
+A exportação cria o arquivo `saudador.xml` no seu computador, com saudações, frases, palavras de despedida e lista de termos ignorados. O que acontece com esse arquivo depois depende de você.
 
 ## Contato
 

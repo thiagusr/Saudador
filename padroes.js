@@ -15,12 +15,13 @@
 (() => {
     if (self.SaudadorComum) return;
 
-    const VERSAO = '2.00.0';
+    const VERSAO = '2.00.1';
 
     // Chaves no armazenamento do Chrome
     const CHAVE_IGNORAR = 'ignorar';          // sync: termos ignorados
     const CHAVE_SAUDACOES = 'saudacoes';      // sync: períodos de saudação
     const CHAVE_FRASES = 'frases';            // sync: frases da resposta
+    const CHAVE_DESPEDIDAS = 'despedidas';    // sync: palavras antes do nome na assinatura
     const CHAVE_PROXIMA_FRASE = 'proximaFrase'; // local: posição da próxima frase
 
     const LIMITE_BYTES_SYNC = 8000; // o Chrome aceita até 8 KB por item sincronizado
@@ -40,6 +41,15 @@
         'Sua produção foi recebida.',
         'Recebemos sua produção.',
         'Confirmamos o recebimento da sua produção.'
+    ];
+
+    // Palavras de despedida que costumam vir logo antes do nome na assinatura.
+    // O nome é procurado na mesma linha ("Att, Alice") ou nas linhas seguintes.
+    const DESPEDIDAS_PADRAO = [
+        '--', 'abraco', 'abracos', 'abs', 'agradecemos', 'agradeco', 'at.te', 'atenciosamente',
+        'att', 'atte', 'cordiais saudacoes', 'cordialmente', 'cumprimentos', 'grande abraco',
+        'grata', 'gratas', 'grato', 'gratos', 'obrigada', 'obrigadas', 'obrigado', 'obrigados',
+        'respeitosamente', 'saudacoes', 'sds', 'sem mais', 'um abraco'
     ];
 
     // Termos que, se aparecerem no nome, fazem a extensão NÃO usar aquele nome.
@@ -87,6 +97,23 @@
         const unicos = new Set();
         for (const t of lista) {
             const n = normalizarTermo(t);
+            if (n) unicos.add(n);
+        }
+        return Array.from(unicos).sort((a, b) => a.localeCompare(b, 'pt-BR'));
+    }
+
+    // Forma guardada de uma despedida: sem acento, minúsculo, espaços simples e sem
+    // pontuação no fim ("Att." -> "att"). Traços como "--" são mantidos.
+    function normalizarDespedida(texto) {
+        const n = normalizar(texto).replace(/\s+/g, ' ').trim();
+        const semPontoFinal = n.replace(/[.,;:!?]+$/, '').trim();
+        return (semPontoFinal || n).slice(0, 40);
+    }
+
+    function ordenarDespedidas(lista) {
+        const unicos = new Set();
+        for (const t of lista) {
+            const n = normalizarDespedida(t);
             if (n) unicos.add(n);
         }
         return Array.from(unicos).sort((a, b) => a.localeCompare(b, 'pt-BR'));
@@ -256,6 +283,16 @@
         return salvarSync(CHAVE_FRASES, limpa);
     }
 
+    // Despedidas
+    async function lerDespedidas() {
+        const v = await lerSync(CHAVE_DESPEDIDAS);
+        return ordenarDespedidas(Array.isArray(v) ? v : DESPEDIDAS_PADRAO);
+    }
+
+    async function salvarDespedidas(lista) {
+        return salvarSync(CHAVE_DESPEDIDAS, ordenarDespedidas(lista));
+    }
+
     // Posição da próxima frase (guardada só neste computador)
     async function lerProximaFrase() {
         try {
@@ -277,17 +314,19 @@
 
     self.SaudadorComum = Object.freeze({
         VERSAO,
-        CHAVE_IGNORAR, CHAVE_SAUDACOES, CHAVE_FRASES, CHAVE_PROXIMA_FRASE,
+        CHAVE_IGNORAR, CHAVE_SAUDACOES, CHAVE_FRASES, CHAVE_DESPEDIDAS, CHAVE_PROXIMA_FRASE,
         LIMITE_TEXTO_SAUDACAO, LIMITE_TEXTO_FRASE,
         LISTA_PADRAO: Object.freeze(LISTA_PADRAO.slice()),
         SAUDACOES_PADRAO: Object.freeze(SAUDACOES_PADRAO.map(p => Object.freeze({ ...p }))),
         FRASES_PADRAO: Object.freeze(FRASES_PADRAO.slice()),
-        normalizar, normalizarTermo, ordenarSemRepetir,
+        DESPEDIDAS_PADRAO: Object.freeze(DESPEDIDAS_PADRAO.slice()),
+        normalizar, normalizarTermo, ordenarSemRepetir, normalizarDespedida, ordenarDespedidas,
         limparFrase, limparFrases, limparSaudacoes,
         horaValida, validarSaudacoes, saudacaoDoHorario,
         lerListaIgnorar, salvarListaIgnorar, adicionarTermoIgnorar,
         lerSaudacoes, salvarSaudacoes,
         lerFrases, salvarFrases,
+        lerDespedidas, salvarDespedidas,
         lerProximaFrase, definirProximaFrase
     });
 })();

@@ -2,6 +2,16 @@
 
 Todas as mudanças importantes do **Saudador para Gmail** ficam registradas aqui.
 
+## [2.00.1] — 2026-12-09
+
+### Novidades
+- **Palavras de despedida editáveis** (nova aba **Assinatura**): a lista de palavras que vêm antes do nome na assinatura (Att, Atenciosamente…) pode ser ampliada, editada e reduzida. Ela já vem com as palavras que a versão anterior reconhecia, mais `respeitosamente`, `cordiais saudacoes`, `agradeco`, `agradecemos` e `sem mais`.
+- Botão **✎** para editar um item direto na lista, nas abas Assinatura e Ignorados.
+- O `saudador.xml` passa a levar também as palavras de despedida (`<despedidas>`). Arquivos da 2.00.0 continuam sendo aceitos.
+
+### Mudanças
+- As abas da janela do ícone ficaram com largura proporcional ao nome, para caber a aba nova.
+
 ## [2.00.0] — 2026-12-09
 
 Primeira versão pública, com o nome **Saudador para Gmail**.

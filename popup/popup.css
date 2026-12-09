@@ -63,8 +63,8 @@ a { color: var(--azul); }
 /* Abas */
 .abas { display: flex; border-bottom: 1px solid var(--borda); margin-bottom: 10px; }
 .aba {
-  flex: 1; background: none; border: none; border-bottom: 3px solid transparent;
-  padding: 8px 4px; font: inherit; font-weight: bold; color: var(--cinza); cursor: pointer;
+  flex: 1 1 auto; background: none; border: none; border-bottom: 3px solid transparent;
+  padding: 8px 2px; font: inherit; font-size: 12px; font-weight: bold; color: var(--cinza); cursor: pointer;
 }
 .aba.ativa { color: var(--azul); border-bottom-color: var(--azul); }
 .painel { display: none; }
@@ -92,11 +92,17 @@ a { color: var(--azul); }
 .lista li:last-child { border-bottom: none; }
 .lista li:hover { background: var(--fundo-claro); }
 .lista li.vazia { color: var(--cinza); justify-content: center; padding: 14px; }
-.lista .excluir {
+.lista .acoes-item { display: flex; gap: 2px; flex-shrink: 0; }
+.lista .acao {
   background: none; border: none; color: var(--cinza); cursor: pointer;
   font-size: 15px; width: 26px; height: 26px; border-radius: 50%;
 }
-.lista .excluir:hover { background: #fce8e6; color: var(--vermelho); }
+.lista .acao:hover { background: var(--fundo-claro); color: var(--texto); }
+.lista .acao.excluir:hover { background: #fce8e6; color: var(--vermelho); }
+.lista li .edicao {
+  flex: 1; padding: 4px 8px; font-size: 13px; border: 1px solid var(--azul);
+  border-radius: 6px; outline: none; font-family: inherit;
+}
 
 /* Mensagens */
 .status { min-height: 18px; margin-top: 8px; font-size: 12px; }

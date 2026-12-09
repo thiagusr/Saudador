@@ -2,8 +2,8 @@
   "manifest_version": 3,
   "name": "Saudador para Gmail",
   "short_name": "Saudador",
-  "version": "2.0.0",
-  "version_name": "2.00.0",
+  "version": "2.0.1",
+  "version_name": "2.00.1",
   "description": "Prepara no Gmail a resposta personalizada com a saudação do horário, o nome de quem enviou e frases em sequência.",
   "homepage_url": "https://github.com/thiagusr/saudador",
   "permissions": [
