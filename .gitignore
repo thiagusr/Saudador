@@ -1,0 +1,17 @@
+# Pacotes gerados para release
+*.zip
+*.crx
+*.pem
+
+# Arquivos de sistema
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editores
+.vscode/
+.idea/
+
+# Testes locais
+node_modules/
+saudador.xml

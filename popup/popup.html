@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<!--
+  Saudador para Gmail
+  Copyright (C) 2026 Thiago Rodrigues (thiagusr)
+  Licença: GNU GPL v3 — veja o arquivo LICENSE.
+-->
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Saudador para Gmail</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header class="topo">
+    <img src="../icons/icon48.png" alt="" width="36" height="36">
+    <div>
+      <h1>Saudador para Gmail</h1>
+      <div class="versao" id="versaoTopo">versão</div>
+    </div>
+  </header>
+
+  <section class="responder">
+    <button id="btnResponder" class="btn btn-azul btn-largo" disabled>✅ Responder com Recebido na aba atual</button>
+    <div id="statusResponder" class="dica">Verificando a aba atual…</div>
+  </section>
+
+  <nav class="abas" role="tablist">
+    <button class="aba ativa" data-painel="painelSaudacoes" role="tab">Saudação</button>
+    <button class="aba" data-painel="painelFrases" role="tab">Frases</button>
+    <button class="aba" data-painel="painelIgnorados" role="tab">Ignorados</button>
+    <button class="aba" data-painel="painelDados" role="tab" title="Importar e exportar saudador.xml">XML</button>
+    <button class="aba" data-painel="painelSobre" role="tab">Sobre</button>
+  </nav>
+
+  <!-- ===== Saudações por horário ===== -->
+  <section id="painelSaudacoes" class="painel ativo" role="tabpanel">
+    <p class="dica">A saudação muda conforme o horário da resposta. Se o início for maior que o fim,
+      o período passa da meia-noite (ex.: das 18:00 até 05:59).</p>
+    <div class="grade-saudacao cabecalho">
+      <span>Saudação</span><span>Das</span><span>Até</span><span></span>
+    </div>
+    <div id="listaSaudacoes"></div>
+    <button id="btnAddSaudacao" class="link" type="button">+ Adicionar saudação</button>
+    <div id="validacaoSaudacoes" class="status"></div>
+    <div class="linha acoes">
+      <button id="btnSalvarSaudacoes" class="btn btn-azul" disabled>Salvar</button>
+      <button id="btnRestaurarSaudacoes" class="link" type="button">Restaurar padrão</button>
+    </div>
+    <div id="previaSaudacao" class="caixa dica"></div>
+    <div id="statusSaudacoes" class="status"></div>
+  </section>
+
+  <!-- ===== Frases da resposta ===== -->
+  <section id="painelFrases" class="painel" role="tabpanel">
+    <p class="dica">Cada resposta usa uma frase, na ordem da lista. Depois da última, volta para a primeira.
+      Use ↑ ↓ para mudar a ordem.</p>
+    <div id="listaFrases"></div>
+    <button id="btnAddFrase" class="link" type="button">+ Adicionar frase</button>
+    <div class="linha acoes">
+      <button id="btnSalvarFrases" class="btn btn-azul" disabled>Salvar</button>
+      <button id="btnRestaurarFrases" class="link" type="button">Restaurar padrão</button>
+    </div>
+    <div class="caixa dica">
+      <span id="infoProxima"></span>
+      <button id="btnRecomecar" class="link" type="button">Recomeçar da 1ª</button>
+    </div>
+    <div id="statusFrases" class="status"></div>
+  </section>
+
+  <!-- ===== Lista de termos ignorados ===== -->
+  <section id="painelIgnorados" class="painel" role="tabpanel">
+    <p class="dica">Nomes que contêm estes termos nunca são usados na saudação. A busca ignora acentos e maiúsculas.</p>
+    <form id="formTermo" class="linha" autocomplete="off">
+      <input id="campoTermo" type="text" maxlength="40" placeholder="Procurar ou adicionar termo">
+      <button type="submit" class="btn btn-azul">Adicionar</button>
+    </form>
+    <div class="linha linha-info">
+      <span id="contagem" class="dica"></span>
+      <button id="btnRestaurar" class="link" type="button">Restaurar lista padrão</button>
+    </div>
+    <ul id="lista" class="lista"></ul>
+    <div id="statusLista" class="status"></div>
+  </section>
+
+  <!-- ===== Importar / exportar ===== -->
+  <section id="painelDados" class="painel" role="tabpanel">
+    <h2>Exportar</h2>
+    <p class="dica">Salva <b>tudo</b> no arquivo <b>saudador.xml</b>: saudações e horários, frases e lista de
+      ignorados. Serve para guardar uma cópia ou passar para outra pessoa.</p>
+    <button id="btnExportar" class="btn btn-azul">⬇️ Exportar saudador.xml</button>
+
+    <h2>Importar</h2>
+    <p class="dica">Carrega um arquivo <b>saudador.xml</b>. Antes de aplicar, você escolhe o que importar.</p>
+    <button id="btnImportar" class="btn btn-branco">⬆️ Importar saudador.xml</button>
+    <input id="arquivoImportar" type="file" accept=".xml,application/xml,text/xml" hidden>
+
+    <div id="escolhaImportacao" class="caixa" hidden>
+      <div id="resumoImportacao" class="resumo"></div>
+      <label class="opcao"><input type="checkbox" id="impSaudacoes"> <span id="lblSaudacoes"></span></label>
+      <label class="opcao"><input type="checkbox" id="impFrases"> <span id="lblFrases"></span></label>
+      <label class="opcao"><input type="checkbox" id="impIgnorar"> <span id="lblIgnorar"></span></label>
+      <p class="dica">Saudações e horários do arquivo sempre <b>substituem</b> os atuais.
+        Para frases e ignorados, escolha:</p>
+      <div class="linha botoes">
+        <button id="btnJuntar" class="btn btn-azul">Juntar às minhas</button>
+        <button id="btnSubstituir" class="btn btn-branco">Substituir as minhas</button>
+        <button id="btnCancelarImportacao" class="btn btn-branco">Cancelar</button>
+      </div>
+    </div>
+    <div id="statusDados" class="status"></div>
+
+    <p class="dica rodape-dica">Se a janela do ícone fechar ao escolher o arquivo, use
+      <button id="btnAbrirAba" class="link" type="button">abrir em uma aba</button>.</p>
+  </section>
+
+  <!-- ===== Sobre ===== -->
+  <section id="painelSobre" class="painel" role="tabpanel">
+    <h2>Saudador para Gmail <span class="versao" id="versaoSobre"></span></h2>
+    <p>Coloca um botão no final da mensagem aberta no Gmail que prepara a resposta personalizada
+      com a saudação do horário (ex.: Bom dia, Boa tarde, Boa noite), o primeiro nome de quem enviou
+      e uma das suas frases, usadas em sequência. A resposta não é enviada sozinha: você confere e envia.</p>
+
+    <ul class="legenda">
+      <li><span class="bolinha azul"></span> Nome tirado do remetente do e-mail</li>
+      <li><span class="bolinha verde"></span> Nome detectado na assinatura (✏️ para corrigir)</li>
+      <li><span class="bolinha roxo"></span> Nenhum nome: só a saudação (✏️ para informar)</li>
+    </ul>
+
+    <dl class="ficha">
+      <dt>Autor</dt>
+      <dd>Thiago Rodrigues (thiagusr)</dd>
+      <dt>Projeto</dt>
+      <dd><a href="https://github.com/thiagusr/saudador" target="_blank" rel="noopener">github.com/thiagusr/saudador</a></dd>
+      <dt>Licença</dt>
+      <dd><a href="https://www.gnu.org/licenses/gpl-3.0.html" target="_blank" rel="noopener">GNU GPL v3</a> — software livre</dd>
+    </dl>
+    <p class="dica">Nenhum dado sai do seu navegador. As configurações ficam guardadas no próprio Chrome.</p>
+  </section>
+
+  <script src="../padroes.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

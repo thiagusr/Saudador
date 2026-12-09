@@ -1,0 +1,165 @@
+/* Saudador para Gmail — janela do ícone */
+:root {
+  --azul: #4285f4;
+  --azul-escuro: #3367d6;
+  --verde: #188038;
+  --roxo: #8e24aa;
+  --vermelho: #c5221f;
+  --texto: #202124;
+  --cinza: #5f6368;
+  --borda: #dadce0;
+  --fundo-claro: #f1f3f4;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+  width: 440px;
+  margin: 0 auto;
+  padding: 14px 16px 16px;
+  font-family: "Segoe UI", Arial, sans-serif;
+  font-size: 13px;
+  color: var(--texto);
+  background: white;
+}
+
+h1 { font-size: 16px; margin: 0; }
+h2 { font-size: 14px; margin: 14px 0 4px; }
+p { margin: 6px 0; line-height: 1.45; }
+
+.topo { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.versao { color: var(--cinza); font-size: 12px; font-weight: normal; }
+.dica { color: var(--cinza); font-size: 12px; line-height: 1.45; }
+
+.responder { margin-bottom: 12px; }
+.responder .dica { margin-top: 5px; text-align: center; }
+
+/* Botões */
+.btn {
+  border: none;
+  border-radius: 16px;
+  padding: 7px 14px;
+  font-size: 13px;
+  font-weight: bold;
+  cursor: pointer;
+  font-family: inherit;
+  white-space: nowrap;
+}
+.btn:disabled { opacity: 0.45; cursor: default; }
+.btn-azul { background: var(--azul); color: white; }
+.btn-azul:hover:not(:disabled) { background: var(--azul-escuro); }
+.btn-branco { background: white; color: var(--texto); border: 1px solid var(--borda); }
+.btn-branco:hover:not(:disabled) { background: var(--fundo-claro); }
+.btn-largo { width: 100%; padding: 10px 14px; font-size: 14px; border-radius: 20px; }
+
+.link {
+  background: none; border: none; padding: 0; color: var(--azul);
+  cursor: pointer; font: inherit; text-decoration: underline;
+}
+.link.confirmar { color: var(--vermelho); font-weight: bold; }
+a { color: var(--azul); }
+
+/* Abas */
+.abas { display: flex; border-bottom: 1px solid var(--borda); margin-bottom: 10px; }
+.aba {
+  flex: 1; background: none; border: none; border-bottom: 3px solid transparent;
+  padding: 8px 4px; font: inherit; font-weight: bold; color: var(--cinza); cursor: pointer;
+}
+.aba.ativa { color: var(--azul); border-bottom-color: var(--azul); }
+.painel { display: none; }
+.painel.ativo { display: block; }
+
+/* Linhas e formulário */
+.linha { display: flex; gap: 8px; align-items: center; margin: 8px 0; }
+.linha-info { justify-content: space-between; margin: 4px 0 6px; }
+.linha input {
+  flex: 1; padding: 8px 10px; font-size: 13px; border: 1px solid var(--borda);
+  border-radius: 8px; outline: none; font-family: inherit;
+}
+.linha input:focus { border-color: var(--azul); }
+.botoes { flex-wrap: wrap; }
+
+/* Lista de termos */
+.lista {
+  list-style: none; margin: 0; padding: 0; max-height: 240px; overflow-y: auto;
+  border: 1px solid var(--borda); border-radius: 8px;
+}
+.lista li {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 5px 6px 5px 10px; border-bottom: 1px solid var(--fundo-claro);
+}
+.lista li:last-child { border-bottom: none; }
+.lista li:hover { background: var(--fundo-claro); }
+.lista li.vazia { color: var(--cinza); justify-content: center; padding: 14px; }
+.lista .excluir {
+  background: none; border: none; color: var(--cinza); cursor: pointer;
+  font-size: 15px; width: 26px; height: 26px; border-radius: 50%;
+}
+.lista .excluir:hover { background: #fce8e6; color: var(--vermelho); }
+
+/* Mensagens */
+.status { min-height: 18px; margin-top: 8px; font-size: 12px; }
+.status.ok { color: var(--verde); }
+.status.erro { color: var(--vermelho); }
+.caixa {
+  background: var(--fundo-claro); border-radius: 8px; padding: 10px; margin-top: 10px;
+}
+.rodape-dica { margin-top: 16px; }
+
+/* Sobre */
+.legenda { list-style: none; padding: 0; margin: 10px 0; }
+.legenda li { display: flex; align-items: center; gap: 8px; margin: 4px 0; }
+.bolinha { width: 12px; height: 12px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+.bolinha.azul { background: var(--azul); }
+.bolinha.verde { background: var(--verde); }
+.bolinha.roxo { background: var(--roxo); }
+.ficha { display: grid; grid-template-columns: 64px 1fr; gap: 4px 8px; margin: 12px 0; }
+.ficha dt { color: var(--cinza); }
+.ficha dd { margin: 0; }
+
+/* Saudações por horário */
+.grade-saudacao {
+  display: grid; grid-template-columns: 1fr 70px 70px 28px; gap: 6px; align-items: center;
+  margin-bottom: 6px;
+}
+.grade-saudacao.cabecalho { color: var(--cinza); font-size: 12px; font-weight: bold; margin: 8px 0 4px; }
+.grade-saudacao input {
+  width: 100%; padding: 6px 8px; font-size: 13px; border: 1px solid var(--borda);
+  border-radius: 8px; outline: none; font-family: inherit;
+}
+.grade-saudacao input:focus { border-color: var(--azul); }
+.grade-saudacao input.hora { text-align: center; font-variant-numeric: tabular-nums; }
+.grade-saudacao input.invalido { border-color: var(--vermelho); background: #fce8e6; }
+
+.btn-icone {
+  background: none; border: none; color: var(--cinza); cursor: pointer;
+  font-size: 14px; width: 26px; height: 26px; border-radius: 50%; padding: 0;
+}
+.btn-icone:hover:not(:disabled) { background: var(--fundo-claro); color: var(--texto); }
+.btn-icone.excluir:hover:not(:disabled) { background: #fce8e6; color: var(--vermelho); }
+.btn-icone:disabled { opacity: 0.3; cursor: default; }
+
+.acoes { justify-content: space-between; margin-top: 10px; }
+.acoes .btn { min-width: 90px; }
+
+/* Frases */
+.frase {
+  display: grid; grid-template-columns: 20px 1fr auto; gap: 6px; align-items: start;
+  margin-bottom: 4px; padding: 4px 6px; border-radius: 8px; border: 1px solid transparent;
+}
+.frase.proxima { border-color: #a8c7fa; background: #f0f5ff; }
+.frase .numero { color: var(--cinza); font-weight: bold; text-align: center; padding-top: 7px; }
+.frase textarea {
+  width: 100%; min-height: 32px; resize: none; overflow: hidden; padding: 6px 8px; font-size: 13px;
+  border: 1px solid var(--borda); border-radius: 8px; outline: none; font-family: inherit;
+}
+.frase textarea:focus { border-color: var(--azul); }
+.frase .controles { display: flex; gap: 0; padding-top: 3px; }
+.frase .marca { grid-column: 2 / 4; color: var(--azul); font-size: 11px; font-weight: bold; margin-top: -2px; }
+
+/* Importação */
+.resumo { font-weight: bold; margin-bottom: 6px; word-break: break-all; }
+.opcao { display: flex; align-items: center; gap: 6px; margin: 4px 0; cursor: pointer; }
+.opcao input:disabled + span { color: var(--cinza); }
+.aviso-mudanca { color: #b06000; }
