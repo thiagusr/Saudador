@@ -117,7 +117,7 @@
         return TITULOS.includes(normalizar(palavra).replace(/\./g, ''));
     }
 
-    // Tira um primeiro nome de um trecho ("Dra. Alice Souza" -> "Alice")
+    // Tira um primeiro nome de um trecho ("Dra. Alice" -> "Alice")
     function nomeDoSegmento(segmento) {
         const palavras = segmento.split(/\s+/).filter(Boolean);
         if (!palavras.length) return null;

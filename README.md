@@ -51,11 +51,9 @@ A cor mostra de onde veio o nome, antes mesmo de você clicar:
 
 | Cor | Quando aparece | Botão ✏️ |
 |---|---|---|
-| 🔵 **Azul** | O nome veio do remetente do e-mail (ex.: `Alice Souza <alice@...>`). | Não aparece |
+| 🔵 **Azul** | O nome veio do remetente do e-mail (ex.: `Alice <alice@dominio.com>`). | Não aparece |
 | 🟢 **Verde** | O remetente não tem nome de pessoa (ex.: `Empresa X <empresa@dominio.com>`), mas um nome foi encontrado na assinatura da mensagem. | Aparece, para corrigir |
 | 🟣 **Roxo** | Nenhum nome foi encontrado. A resposta sai só com a saudação (`Bom dia:`). | Aparece, para informar um nome |
-
-<p align="center"><img src="docs/imagens/botoes.png" alt="Os três botões: azul, verde e roxo" width="560"></p>
 
 A extensão procura o nome nesta ordem: **1)** remetente do e-mail → **2)** assinatura → **3)** só a saudação.
 
@@ -371,8 +369,6 @@ Os valores que vêm configurados (saudações, frases e lista de ignorados) fica
 Sugestões e correções são bem-vindas pelas [Issues](https://github.com/thiagusr/saudador/issues) do GitHub. Ao relatar um nome detectado errado, descreva como estavam o remetente e a assinatura, **sem dados pessoais reais**.
 
 ## Licença
-
-Copyright © 2026 Thiago Rodrigues (thiagusr). O ícone 👋 também foi criado pelo autor.
 
 Este programa é software livre: você pode redistribuí-lo e/ou modificá-lo sob os termos da **Licença Pública Geral GNU, versão 3** (GNU GPL v3), publicada pela Free Software Foundation.
 

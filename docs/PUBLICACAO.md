@@ -19,8 +19,8 @@ Passo a passo para publicar o **Saudador para Gmail** no GitHub e lançar versõ
    Sem git, também dá para arrastar os arquivos para a página do repositório, em **Add file → Upload files**. Envie as pastas `icons`, `popup` e `docs` com o conteúdo.
 
 3. Em **About**, a engrenagem ao lado do nome, preencha:
-   - **Description:** `Extensão do Chrome que coloca um botão no Gmail para preparar respostas personalizadas: saudação conforme o horário, primeiro nome de quem enviou e frases em sequência. Você confere e envia.`
-   - **Topics:** `chrome-extension`, `gmail`, `manifest-v3`, `sia-sus`, `produtividade`
+   - **Description:** `Extensão para Chrome, Edge e outros navegadores Chromium que coloca um botão no Gmail para preparar respostas personalizadas: saudação conforme o horário, primeiro nome de quem enviou e frases em sequência. Você confere e envia.`
+   - **Topics:** `chrome-extension`, `edge-extension`, `chromium`, `gmail`, `manifest-v3`, `sia-sus`, `produtividade`
 
 ## 2. Lançar uma versão (release)
 
